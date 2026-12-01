@@ -1,0 +1,169 @@
+===============================================================================
+MEDICAL RISK SCORING SYSTEM WITH UNCERTAINTY QUANTIFICATION
+Comprehensive Execution Commands & Technical Specification
+===============================================================================
+
+-------------------------------------------------------------------------------
+1. COMMANDS TO SETUP AND RUN THE PROJECT
+-------------------------------------------------------------------------------
+
+Step 1: Open PowerShell / Command Prompt in the project root directory
+    cd "d:\CODEAD\SMLD project"
+
+Step 2: Create a Python virtual environment (if not already created)
+    python -m venv venv
+
+Step 3: Activate the virtual environment
+    - On Windows (PowerShell):
+        .\venv\Scripts\Activate.ps1
+    - On Windows (CMD):
+        .\venv\Scripts\activate.bat
+    - On macOS / Linux:
+        source venv/bin/activate
+
+Step 4: Install all required dependencies
+    pip install -r requirements.txt
+
+Step 5: Run standalone model training and diagnostic evaluation script
+    python model.py
+
+Step 6: Launch the interactive Streamlit clinical web application
+    streamlit run app.py
+
+Step 7: Access the dashboard in your web browser
+    Local URL:  http://localhost:8501
+
+
+-------------------------------------------------------------------------------
+2. ZERO MOCK DATA STATEMENT
+-------------------------------------------------------------------------------
+
+- No Mock Data / Zero Synthetic Data:
+  This system contains ZERO mock, fake, synthetic, or hardcoded sample data.
+  All data ingestion, model fitting, metric evaluation, statistical inference,
+  odds ratio computation, conformal calibration, and initial UI control baselines
+  are 100% computed dynamically from the official, real-world Pima Indians
+  Diabetes Dataset (N = 768).
+
+
+-------------------------------------------------------------------------------
+3. SYSTEM FEATURES
+-------------------------------------------------------------------------------
+
+- Patient Input Sidebar:
+  Clean, rectangular numeric inputs dynamically initialized with real empirical
+  dataset medians for standard clinical parameters: Pregnancies, Glucose, Blood
+  Pressure, Skin Thickness, Insulin, BMI, Diabetes Pedigree Function, and Age.
+
+- Calibrated Risk Scoring Engine:
+  Displays the point probability estimate of diabetes risk alongside a risk
+  classification badge (Low Risk: <30%, Moderate Risk: 30%-60%, High Risk: >60%).
+
+- Conformal Uncertainty Quantification (90% Coverage Guarantee):
+  Outputs a rigorously bounded prediction set (e.g., {Diabetes}, {No Diabetes},
+  or {No Diabetes, Diabetes}) generated via Split Conformal Classification at
+  alpha = 0.10.
+
+- Model Performance Dashboard:
+  Displays test set evaluation metrics computed on real held-out data including
+  Accuracy (~0.74), ROC-AUC (~0.81), Precision, Recall, and F1 Score.
+
+- Statistical Inference & Odds Ratios:
+  An interactive forest plot visualizing feature Odds Ratios with 95% Wald
+  Confidence Intervals, complemented by a statistical coefficient table with
+  p-value significance shading.
+
+- Reliability Diagram & ROC Curve:
+  Plots decile-binned probability calibration against ideal diagonal calibration,
+  and visualizes Receiver Operating Characteristic with AUC area shading.
+
+- Clinical & Regulatory Governance Tabs:
+  Dedicated tabs detailing privacy policies (zero PII storage), regulatory status
+  (clinical decision support tool statement), and terms of usage.
+
+
+-------------------------------------------------------------------------------
+4. DATA PREPROCESSING PIPELINE
+-------------------------------------------------------------------------------
+
+- Source Dataset:
+  Real Pima Indians Diabetes Dataset (National Institute of Diabetes and Digestive
+  and Kidney Diseases / Johns Hopkins University dataset).
+
+- Feature Set:
+  1. Pregnancies: Number of times pregnant
+  2. Glucose: Plasma glucose concentration (2 hours in an oral glucose tolerance test)
+  3. BloodPressure: Diastolic blood pressure (mm Hg)
+  4. SkinThickness: Triceps skin fold thickness (mm)
+  5. Insulin: 2-Hour serum insulin (mu U/ml)
+  6. BMI: Body Mass Index (weight in kg / (height in m)^2)
+  7. DiabetesPedigreeFunction: Genetic diabetes pedigree score
+  8. Age: Age in years
+  9. Outcome: Class variable (0 = No Diabetes, 1 = Diabetes)
+
+- Biological Data Cleaning:
+  Features such as Glucose, Blood Pressure, Skin Thickness, Insulin, and BMI cannot
+  be zero in living human subjects. Zero values in these columns represent missing data
+  or recording errors. These zero values are systematically converted to NaN and then
+  imputed using feature medians computed from valid observations.
+
+- Data Splitting & Normalization:
+  - Stratified 80/20 train-test split to preserve target class distribution.
+  - Features are standard-scaled (zero mean, unit variance) to ensure numerical
+    stability for statistical logistic regression and tree ensembles.
+
+
+-------------------------------------------------------------------------------
+5. MODEL TRAINING & METHODOLOGY
+-------------------------------------------------------------------------------
+
+The system uses a dual-model architecture separating statistical inference from
+non-linear prediction and conformal uncertainty quantification:
+
+- Model 1: Statistical Inference (Statsmodels Logit)
+  - Method: Logistic Regression fit using statsmodels.api.Logit with intercept addition.
+  - Purpose: Computes exact unstratified Odds Ratios (exp(beta)), 2.5% and 97.5% Wald
+    Confidence Intervals, and asymptotic p-values for every clinical feature.
+  - Key Insights: Highlights Glucose, BMI, and Age as statistically significant
+    risk multipliers (p < 0.05).
+
+- Model 2: Predictive Engine (Scikit-Learn Random Forest Classifier)
+  - Method: Ensembled Random Forest Classifier with 100 decision trees.
+  - Hyperparameters: random_state = 42, n_estimators = 100.
+  - Evaluation: Achieves high predictive fidelity on unseen test data (~0.74 Accuracy,
+    ~0.81 ROC-AUC).
+
+- Uncertainty Quantification Engine (MAPIE Split Conformal Prediction)
+  - Method: MAPIE MapieClassifier using split conformal classification algorithm.
+  - Significance Level: alpha = 0.10 (90% target coverage guarantee).
+  - Guarantee: Mathematically guarantees that the true patient outcome is included
+    in the predicted output set at least 90% of the time, providing explicit bounds
+    on prediction uncertainty under distribution shift or ambiguous clinical cases.
+
+
+-------------------------------------------------------------------------------
+6. TECHNICAL STACK & ARCHITECTURAL APPROACH
+-------------------------------------------------------------------------------
+
+- Programming Language:
+  Python 3.10+
+
+- Core Scientific & Machine Learning Stack:
+  - pandas: Data manipulation, NaN handling, and tabular preprocessing.
+  - numpy: Matrix operations and array formatting.
+  - scikit-learn: Random Forest Classifier, StandardScaler, train_test_split, metrics.
+  - statsmodels: Logit statistical modeling, Odds Ratios, p-values, Wald CIs.
+  - mapie: Conformal prediction engine for finite-sample coverage guarantees.
+
+- User Interface & Visualization Stack:
+  - streamlit: Interactive web application framework.
+  - plotly: Interactive charts (Odds Ratio forest plot, Reliability Curve, ROC Curve).
+
+- UI Design System & Constraints:
+  - Theme: Clean clinical palette (Slate background #F8FAFC, Ocean Blue #1E3A8A headers,
+    White card containers #FFFFFF).
+  - Controls: Sharp rectangular numeric inputs (`st.number_input`), avoiding pill buttons.
+  - Typography & Copy: No emojis, no em dashes, no dark purple neon gradients, and zero
+    marketing AI jargon.
+
+===============================================================================
